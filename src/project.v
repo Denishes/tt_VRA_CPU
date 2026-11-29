@@ -31,9 +31,9 @@ module tt_um_VRA_CPU (
   wire dc, dz, qc, qz;
   wire we_ROM = ui_in[7] & ~ui_in[6] & ui_in[5]; 
   wire [ROM_WORD_WIDTH-1:0] data_o_PM;
-  wire [ROM_WORD_WIDTH-1:0] data_i_PM;
+//  wire [ROM_WORD_WIDTH-1:0] data_i_PM;
   wire [WORD_WIDTH-1:0] data_o_DM;
-//  wire [WORD_WIDTH-1:0] data_i_DM;
+  wire [WORD_WIDTH-1:0] data_i_DM;
 
   wire [11:0] mc_flags;
   wire [WORD_WIDTH-1:0] qa,y5;
