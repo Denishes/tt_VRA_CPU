@@ -72,8 +72,11 @@ module tt_um_VRA_CPU (
         started <= 1'b1;
   end
 
-  memory RAM(
-    .addr(addr_DM),
+ memory #(
+    .WORD_WIDTH(WORD_WIDTH),
+    .DEPTH(16)
+  ) RAM(
+    .addr(addr_DM[3:0]),
     .data_in(data_i_DM),
     .data_out(data_o_DM),
     .we(we_RAM),
