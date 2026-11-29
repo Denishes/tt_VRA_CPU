@@ -9,12 +9,12 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Explain how your project works
+5 bits CPU with reduced instruction set and hardvard architecture.
 
 ## How to test
 
-Explain how to use your project
+Load program into memory 
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+Need a pattern generator of 8 bits to load it to the program memory. 
