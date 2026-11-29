@@ -55,7 +55,7 @@ module tt_um_VRA_CPU (
   wire JMP = mc_flags[2];
   wire JZ = mc_flags[1];
   wire JC = mc_flags[0];
-  wire sjcz = (JZ & qz) | (JC & qc);
+    wire sjcz = (JZ & qz) | (JC & qc) | mc_flags[3];
   wire sel_R_P = ui_in[7] & ~ui_in[6];
 
   memory RAM(.addr(addr_DM), .data_in(data_i_DM), .data_out(data_o_DM), .we(WR_n));
