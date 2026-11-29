@@ -72,21 +72,13 @@ module tt_um_VRA_CPU (
         started <= 1'b1;
   end
 
-  memory RAM(
+  memory_latch RAM(
     .addr(addr_DM),
     .data_in(data_i_DM),
     .data_out(data_o_DM),
     .we(we_RAM),
     .clk(clk)
   );
-
-//  memory #(.WORD_WIDTH(ROM_WORD_WIDTH)) ROM(
-//    .addr(addr_PM),
-//    .data_in(uio_in),
-//    .data_out(data_o_PM),
-//    .we(we_ROM),
-//    .clk(clk)
-//  );
 
   memory_latch #(.WORD_WIDTH(ROM_WORD_WIDTH)) ROM(
     .addr(addr_PM),
@@ -256,25 +248,6 @@ module alu #(parameter N=5)(
         end
     end
     assign Z = (Y == 0);
-endmodule
-
-module memory #(parameter WORD_WIDTH=5, 
-                parameter DEPTH=32)(
-    input  [$clog2(DEPTH)-1:0] addr,
-    input  [WORD_WIDTH-1:0] data_in,
-    output wire [WORD_WIDTH-1:0] data_out,
-    input  we,
-    input clk
-);
-    reg [WORD_WIDTH-1:0] mem [0:DEPTH-1];
-
-    assign data_out = mem[addr];
-
-    always @(posedge clk) begin
-        if (we)
-            mem[addr] <= data_in;
-    end
-
 endmodule
 
 module memory_latch #(
