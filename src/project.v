@@ -288,22 +288,50 @@ module memory_latch #(
     input wire clk
 );
 
+    localparam ADDR_WIDTH = $clog2(DEPTH);
+
     reg [WORD_WIDTH-1:0] mem [0:DEPTH-1];
+
+    wire [DEPTH-1:0] selected;
+    wire [DEPTH-1:0] write_gate;
 
     genvar i;
 
     generate
-        for (i = 0; i < DEPTH; i = i + 1) begin : words
+        for (i = 0; i < DEPTH; i = i + 1)
+        begin : words
 
+            localparam [ADDR_WIDTH-1:0] WORD_ADDR = i;
+
+            assign selected[i] = (addr == WORD_ADDR);
+
+            assign write_gate[i] =
+                selected[i] & we & clk;
+
+            // Intentional level-sensitive storage latch
+            /* verilator lint_off LATCH */
             always @(*) begin
-                if (we && clk && (addr == i))
-                    mem[i] <= data_in;
+                if (write_gate[i])
+                    mem[i] = data_in;
             end
+            /* verilator lint_on LATCH */
 
         end
     endgenerate
 
-    assign data_out = mem[addr];
+    reg [WORD_WIDTH-1:0] read_data;
+    integer j;
+
+    always @(*) begin
+        read_data = {WORD_WIDTH{1'b0}};
+
+        for (j = 0; j < DEPTH; j = j + 1) begin
+            read_data = read_data |
+                (mem[j] & {WORD_WIDTH{selected[j]}});
+        end
+    end
+
+    assign data_out = read_data;
 
 endmodule
 
