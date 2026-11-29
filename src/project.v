@@ -25,7 +25,7 @@ module tt_um_VRA_CPU (
   localparam ROM_WORD_WIDTH=8;
 
   // List all unused inputs to prevent warnings
-  wire _unused = &{ena, 1'b0};
+    wire _unused = &{ena, mc_flags[3],1'b0};
 
   wire [WORD_WIDTH-1:0] y1, y2, y3, addr_PM, addr_DM, addr_int_PM;
   wire dc, dz, qc, qz;
