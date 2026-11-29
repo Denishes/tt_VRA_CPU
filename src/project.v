@@ -5,8 +5,6 @@
 
 `default_nettype none
 
-`default_nettype none
-
 module tt_um_VRA_CPU (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
@@ -35,10 +33,10 @@ module tt_um_VRA_CPU (
   wire [ROM_WORD_WIDTH-1:0] data_o_PM;
   wire [ROM_WORD_WIDTH-1:0] data_i_PM;
   wire [WORD_WIDTH-1:0] data_o_DM;
-  wire [WORD_WIDTH-1:0] data_i_DM;
+//  wire [WORD_WIDTH-1:0] data_i_DM;
 
   wire [11:0] mc_flags;
-  wire [WORD_WIDTH-1:0] qa,qv,y5;
+  wire [WORD_WIDTH-1:0] qa,y5;
   wire [WORD_WIDTH-1:0] dv;
 
   wire [WORD_WIDTH-1:0] end6 = data_o_PM[WORD_WIDTH-1:0];
@@ -61,7 +59,7 @@ module tt_um_VRA_CPU (
   wire sel_R_P = ui_in[7] & ~ui_in[6];
 
   memory RAM(.addr(addr_DM), .data_in(data_i_DM), .data_out(data_o_DM), .we(WR_n));
-  memory #(.WORD_WIDTH(ROM_WORD_WIDTH)) ROM(.addr(addr_PM), .data_in(data_i_PM), .data_out(data_o_PM), .we(we_ROM));
+  memory #(.WORD_WIDTH(ROM_WORD_WIDTH)) ROM(.addr(addr_PM), .data_in(uio_in), .data_out(data_o_PM), .we(we_ROM));
 
   mcontrol MC(.opcode(data_o_PM[7:4]), .flags(mc_flags));
 
