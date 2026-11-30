@@ -253,12 +253,7 @@ The operating mode is selected using the two most significant dedicated input bi
 
 ### Input Control Word
 
-```text
- Bit:  7   6   5   4   3   2   1   0
-      +-------+---+-------------------+
-      | Mode  | WE|      Address      |
-      +-------+---+-------------------+
-```
+![Input Control Word](images/control_word.png)
 
 In execution mode, the lower four bits select the internal debugging channel.
 
@@ -327,8 +322,6 @@ The bidirectional pins are configured as outputs only during external RAM readin
 | RAM write | `0xE0` | `E0–EF` |
 
 The selected memory address is added to the corresponding base value.
-
-![Input Control Word](images/control_word.png)
 
 ### Programming the Instruction Memory
 
@@ -422,12 +415,7 @@ The desired debug channel is selected using `ui_in[3:0]`.
 
 When debug channel `0x8` is selected, the output bits are organized as follows:
 
-```text
- Bit:  7   6   5   4   3   2   1   0
-      +---------------+---------------+
-      | 0   0   0   0 | DC  DZ  C   Z |
-      +---------------+---------------+
-```
+![Debug Status Flags](images/status_flags.png)
 
 | Signal | Description |
 |---|---|
