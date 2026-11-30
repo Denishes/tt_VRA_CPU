@@ -50,7 +50,6 @@ Despite its small size, the processor supports arithmetic operations, data trans
 
 The VRA CPU follows a Harvard-style architecture, with separate program and data memories.
 
-![VRA CPU Architecture](images/architecture.png)
 
 The processor uses a combination of rising-edge and falling-edge clocked registers to coordinate instruction execution, memory access and program counter updates.
 
@@ -151,7 +150,6 @@ Each instruction occupies one 8-bit program memory position.
 
 The instruction decoder supports instructions with either a 3-bit or a 4-bit opcode.
 
-![Instruction Encoding](images/instruction_encoding.png)
 
 ### Instruction Set Reference
 
@@ -253,7 +251,6 @@ The operating mode is selected using the two most significant dedicated input bi
 
 ### Input Control Word
 
-![Input Control Word](images/control_word.png)
 
 In execution mode, the lower four bits select the internal debugging channel.
 
@@ -415,7 +412,6 @@ The desired debug channel is selected using `ui_in[3:0]`.
 
 When debug channel `0x8` is selected, the output bits are organized as follows:
 
-![Debug Status Flags](images/status_flags.png)
 
 | Signal | Description |
 |---|---|
