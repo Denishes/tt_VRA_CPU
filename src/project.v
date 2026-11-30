@@ -71,15 +71,15 @@ module tt_um_VRA_CPU (
     else if (run)
         started <= 1'b1;
   end
-
-  memory_latch #(.WORD_WIDTH(WORD_WIDTH),.DEPTH(16)) RAM(
-    .addr(addr_DM[3:0]),
+  memory RAM(
+    .addr(addr_DM),
     .data_in(data_i_DM),
     .data_out(data_o_DM),
     .we(we_RAM),
     .clk(clk)
   );
-  memory_latch #(.WORD_WIDTH(ROM_WORD_WIDTH)) ROM(
+
+  memory #(.WORD_WIDTH(ROM_WORD_WIDTH)) ROM(
     .addr(addr_PM),
     .data_in(uio_in),
     .data_out(data_o_PM),
@@ -249,61 +249,23 @@ module alu #(parameter N=5)(
     assign Z = (Y == 0);
 endmodule
 
-module memory_latch #(
-    parameter WORD_WIDTH = 5,
-    parameter DEPTH = 32
-)(
-    input wire [$clog2(DEPTH)-1:0] addr,
-    input wire [WORD_WIDTH-1:0] data_in,
+
+module memory #(parameter WORD_WIDTH=5, 
+                parameter DEPTH=32)(
+    input  [$clog2(DEPTH)-1:0] addr,
+    input  [WORD_WIDTH-1:0] data_in,
     output wire [WORD_WIDTH-1:0] data_out,
-    input wire we,
-    input wire clk
+    input  we,
+    input clk
 );
-
-    localparam ADDR_WIDTH = $clog2(DEPTH);
-
     reg [WORD_WIDTH-1:0] mem [0:DEPTH-1];
 
-    wire [DEPTH-1:0] selected;
-    wire [DEPTH-1:0] write_gate;
+    assign data_out = mem[addr];
 
-    genvar i;
-
-    generate
-        for (i = 0; i < DEPTH; i = i + 1)
-        begin : words
-
-            localparam [ADDR_WIDTH-1:0] WORD_ADDR = i;
-
-            assign selected[i] = (addr == WORD_ADDR);
-
-            assign write_gate[i] =
-                selected[i] & we & clk;
-
-            // Intentional level-sensitive storage latch
-            /* verilator lint_off LATCH */
-            always @(*) begin
-                if (write_gate[i])
-                    mem[i] = data_in;
-            end
-            /* verilator lint_on LATCH */
-
-        end
-    endgenerate
-
-    reg [WORD_WIDTH-1:0] read_data;
-    integer j;
-
-    always @(*) begin
-        read_data = {WORD_WIDTH{1'b0}};
-
-        for (j = 0; j < DEPTH; j = j + 1) begin
-            read_data = read_data |
-                (mem[j] & {WORD_WIDTH{selected[j]}});
-        end
+    always @(posedge clk) begin
+        if (we)
+            mem[addr] <= data_in;
     end
-
-    assign data_out = read_data;
 
 endmodule
 
