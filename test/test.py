@@ -121,7 +121,7 @@ class Bench:
 
 
 @cocotb.test()
-async def program_latch_startup_and_sequential_wrap(dut):
+async def program_registers_startup_and_sequential_wrap(dut):
     b = Bench(dut)
     await b.reset()
     # Every slot starts with a distinct immediate, so address aliasing is visible.
@@ -134,7 +134,8 @@ async def program_latch_startup_and_sequential_wrap(dut):
     await b.select(PROGRAM | WE | 5)
     await b.select(PROGRAM | 5)
 
-    # Probe transparency in one slot. Change data well inside the high phase.
+    # Only the rising edge may capture data. Keep WE asserted while changing
+    # the input during clock-high, across the falling edge, and at clock-low.
     await b.select(PROGRAM | 17)
     dut.uio_in.value = 21
     await b.select(PROGRAM | WE | 17)
@@ -142,11 +143,10 @@ async def program_latch_startup_and_sequential_wrap(dut):
     dut.uio_in.value = 30
     await b.settle()
     await b.edge(0)
-    # Once closed, a further data change with WE still asserted must be ignored.
     dut.uio_in.value = 22
     await b.settle()
     await b.select(PROGRAM | 17)
-    b.image[17] = 30
+    b.image[17] = 21
 
     # A clock pulse in program mode with WE clear must also leave storage intact.
     await b.select(PROGRAM | 23)
@@ -293,3 +293,4 @@ async def arithmetic_branches_and_relative_jumps(dut):
     await b.step(2, 4, v=7)
     await b.step(4, 3, v=7)
     await b.step(3, 3, v=7)
+
