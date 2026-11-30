@@ -22,14 +22,16 @@ make -C test GATES=yes PDK_ROOT=/path/to/pdks
 
 | Test | Checks |
 | --- | --- |
-| Program latch and startup | Loads and fetches all 32 slots, checks WE and clock-low protection, probes high-phase transparency, verifies address zero executes on startup, and checks sequential PC wrap. |
+| Program registers and startup | Loads and fetches all 32 slots, checks WE gating and rising-edge-only writes, verifies address zero executes on startup, and checks sequential PC wrap. |
 | External RAM and bus direction | Writes and reads two complementary patterns across all 16 words, checks the 5-bit data width, rising-edge writes, WE gating, asynchronous reads, and output enable in all four modes. |
 | Transfers, debug and reset | Tests register transfers, indirect load and store with V = 31 used as the R source, all 16 debug selectors, reset of architectural state, and program and RAM retention across reset. |
 | Arithmetic and control flow | Covers ordinary and overflowing addition, subtraction with borrow and with a zero result, both paths of JC and JZ, absolute targets, positive and negative relative wrap, and JMP 0. Together the tests exercise all 12 instructions. |
 
 ## Match the suite to your RTL
 
-The expectations come from the VRA design conversation. The latest RTL was unavailable. The tests assume rising-edge instruction effects, falling-edge PC updates, and at most one initial falling edge that holds PC at zero. The startup check expects the immediate at address zero to take effect on the first rising edge. The loader asserts reset, changes address and data during clock-low, and holds them across the high interval. The separate latch probe deliberately changes data during a settled high phase to check transparency. External RAM writes are expected to work during CPU reset.
+Both memories use the supplied register-array module with rising-edge writes gated by WE and asynchronous reads. The suite retains the VRA design's 32 × 8 program memory and 16 × 5 data RAM. The loader changes address and data during clock-low before the rising edge. The edge checks change the data after that edge with WE still asserted and confirm that the captured value survives the falling edge. External writes are expected to work during CPU reset.
+
+The full CPU RTL was unavailable. The tests still assume rising-edge instruction effects, falling-edge PC updates, and at most one initial falling edge that holds PC at zero. The startup check expects the immediate at address zero to take effect on the first rising edge.
 
 | Setting | Default and purpose |
 | --- | --- |
