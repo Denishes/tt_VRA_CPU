@@ -1,47 +1,47 @@
-# Sample testbench for a Tiny Tapeout project
+# VRA CPU simulation tests
 
-This is a sample testbench for a Tiny Tapeout project. It uses [cocotb](https://docs.cocotb.org/en/stable/) to drive the DUT and check the outputs.
-See below to get started or for more information, check the [website](https://tinytapeout.com/hdl/testing/).
+Copy this directory into the root of your Tiny Tapeout project. Keep the project's existing `test/tb.v` and confirm its `user_project` instance names your VRA top module. The wrapper must expose `clk`, `rst_n`, `ena`, `ui_in`, `uo_out`, `uio_in`, `uio_out` and `uio_oe` with the standard Tiny Tapeout widths. The suite uses these pins for every check.
 
-## Setting up
+## Run
 
-1. Edit [Makefile](Makefile) and modify `PROJECT_SOURCES` to point to your Verilog files.
-2. Edit [tb.v](tb.v) and replace `tt_um_example` with your module name.
-
-## How to run
-
-To run the RTL simulation:
+Use GNU Make, Icarus Verilog, and the cocotb version pinned by your Tiny Tapeout project. From the project root:
 
 ```sh
-make -B
+make -C test
 ```
 
-To run gatelevel simulation, first harden your project and copy `../runs/wokwi/results/final/verilog/gl/{your_module_name}.v` to `gate_level_netlist.v`.
+The Makefile defaults to all top-level `.v` and `.sv` files under `src/`. If your project has nested files, compile-order requirements, or extra variants in that directory, set `PROJECT_SOURCES` to the ordered list of source paths relative to `src/`. Use the source list in your project's `info.yaml` as a guide.
 
-Then run:
+For Sky130 gate-level functional simulation, use the Tiny Tapeout workflow's `test/gate_level_netlist.v`, the powered `GL_TEST` wrapper, and your installed Sky130 models:
 
 ```sh
-make -B GATES=yes
+make -C test GATES=yes PDK_ROOT=/path/to/pdks
 ```
 
-If you wish to save the waveform in VCD format instead of FST format, edit tb.v to use `$dumpfile("tb.vcd");` and then run:
+## Coverage
+
+| Test | Checks |
+| --- | --- |
+| Program latch and startup | Loads and fetches all 32 slots, checks WE and clock-low protection, probes high-phase transparency, verifies address zero executes on startup, and checks sequential PC wrap. |
+| External RAM and bus direction | Writes and reads two complementary patterns across all 16 words, checks the 5-bit data width, rising-edge writes, WE gating, asynchronous reads, and output enable in all four modes. |
+| Transfers, debug and reset | Tests register transfers, indirect load and store with V = 31 used as the R source, all 16 debug selectors, reset of architectural state, and program and RAM retention across reset. |
+| Arithmetic and control flow | Covers ordinary and overflowing addition, subtraction with borrow and with a zero result, both paths of JC and JZ, absolute targets, positive and negative relative wrap, and JMP 0. Together the tests exercise all 12 instructions. |
+
+## Match the suite to your RTL
+
+The expectations come from the VRA design conversation. The latest RTL was unavailable. The tests assume rising-edge instruction effects, falling-edge PC updates, and at most one initial falling edge that holds PC at zero. The startup check expects the immediate at address zero to take effect on the first rising edge. The loader asserts reset, changes address and data during clock-low, and holds them across the high interval. The separate latch probe deliberately changes data during a settled high phase to check transparency. External RAM writes are expected to work during CPU reset.
+
+| Setting | Default and purpose |
+| --- | --- |
+| `VRA_R_WIDTH` | `auto` accepts debug readback of 15 or 31 after moving V = 31 into R. Set `4` or `5` for a strict check. Both require physical RAM address 15. |
+| `VRA_RAM_OE` | `0xff` expects all eight bidirectional pins to be driven in RAM-read mode, with bits 7–5 zero. Set `0x1f` if your RTL only enables bits 4–0. The suite still checks the documented zero padding on the wrapper's raw `uio_out` port. |
+| `VRA_ADD_MICROCODE` | Unset by default. Selectors D and E must resolve and fit 12 bits. Set this to the exact control word for the test's ADD instruction, byte `0x78`, to enforce its encoding. |
+| `VRA_HALF_NS` | `100` ns per clock half and per pin-settle interval. Increase it if your functional gate simulation requires more settling time. |
+
+Example strict R-width run:
 
 ```sh
-make -B FST=
+make -C test VRA_R_WIDTH=4
 ```
 
-This will generate `tb.vcd` instead of `tb.fst`.
-
-## How to view the waveform file
-
-Using GTKWave
-
-```sh
-gtkwave tb.fst tb.gtkw
-```
-
-Using Surfer
-
-```sh
-surfer tb.fst
-```
+The direction test observes the active-high `uio_oe` mask on the standard split-port wrapper. On hardware, release the external data bus before selecting RAM-read mode. Functional simulation and physical timing signoff are separate checks.
